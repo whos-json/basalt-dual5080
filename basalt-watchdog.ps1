@@ -1,6 +1,9 @@
 # basalt-watchdog.ps1 - keepalive for the Basalt server. Designed to be invoked every minute by a
 # Windows scheduled task, so it survives agent-session disconnects and reboots. Each run is a single
 # check; it NEVER does LLM inference, so it is safe to run at any time.
+# The task runs it through basalt-watchdog-hidden.vbs (wscript) so the per-minute fire allocates no
+# visible console: powershell -WindowStyle Hidden alone still flashes, because conhost is attached
+# at process creation, before the flag takes effect.
 #
 # Logic per run:
 #   1. If a bench/orchestrator is active (basalt-bench.exe, or a powershell running the bench
