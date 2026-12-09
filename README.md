@@ -5,6 +5,11 @@ on an NVIDIA Blackwell GPU (sm_120) on Linux and Windows x64, and on the integra
 (Arm64, sm_121), with what does not fit in VRAM
 (the experts of a mixture-of-experts model) in system RAM, and optionally on more GPUs. The server speaks the OpenAI and Anthropic APIs. Website: [basalt.jgulfo.com](https://basalt.jgulfo.com).
 
+> **This fork: the dual-RTX-5080 setup.** 2x RTX 5080 (250 W cap), Ryzen 9 7950X, 64 GB DDR5,
+> serving Qwen4-35B-A3B at 256K context in six slots. The hardware, the shipped config, the
+> benchmark rounds that chose it and live web-UI captures are documented in
+> [docs/benchmarks/dual-5080-qwen4-35b-a3b.md](docs/benchmarks/dual-5080-qwen4-35b-a3b.md).
+
 <p align="center"><img src="docs/img/frontend.gif" alt="The Basalt web UI while a reply streams" width="720"></p>
 
 **Help wanted:** spare Blackwell compute for testing? See [Contributing](CONTRIBUTING.md#other-ways-to-help).
