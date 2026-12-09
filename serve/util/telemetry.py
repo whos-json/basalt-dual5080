@@ -218,6 +218,13 @@ def _cpu_name():
                         return line.split(":", 1)[1].strip()
         except OSError:
             pass
+    if sys.platform == "win32":                 # platform.processor() there is "AMD64 Family 25 ...", not the model name
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+                return winreg.QueryValueEx(k, "ProcessorNameString")[0].strip()
+        except OSError:
+            pass
     return platform.processor() or None
 
 
@@ -337,7 +344,8 @@ class Telemetry:
                 s["cpu_cores"] = self.ps.cpu_percent(interval=None, percpu=True)    # by logical processor
                 vm = self.ps.virtual_memory()
                 s["ram_used"], s["ram_total"] = vm.total - vm.available, vm.total
-                s["ram_cached"] = getattr(vm, "cached", None)                         # the page cache (Linux)
+                # the page cache (Linux); Windows counts its standby cache as available, so none of it is in ram_used
+                s["ram_cached"] = getattr(vm, "cached", 0 if sys.platform == "win32" else None)
             except (OSError, RuntimeError):
                 pass
         else:
