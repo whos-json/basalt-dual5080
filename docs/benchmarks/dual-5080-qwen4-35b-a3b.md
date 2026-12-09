@@ -154,8 +154,8 @@ So T0 ships and T2 stays documented as the runner-up if a workload ever turns de
 - Expert placement at capture time: 87.9% of expert slots resident in VRAM, 9.7% on the peer
   path, 2.4% in system RAM; the hardware tab counts 8,208 of 10,240 experts held in VRAM.
 - The dashboard shows 308.4 tok/s decode on the last request and a 42,770-token prompt read at
-  2,245 tok/s with a 99% prefix-cache hit; earlier captures in this repo showed 217,680-token
-  prompts served from cache in under a second.
+  2,245 tok/s with a 99% prefix-cache hit; during real use the same dashboard has shown
+  217,680-token prompts served from cache in under a second.
 - Sustained decode with six slots lands in the 270 to 310 tok/s band; 49.4 h uptime and 1,145
   requests (33.1M prompt tokens) at capture time.
 - Both cards sit at their 250 W limit under load, 56 C, no throttling reported.
