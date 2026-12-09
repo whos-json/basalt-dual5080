@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "models": [{
+    "model": "models/nvfp4/Qwen4-35B-A3B-NVFP4.basalt",
+    "gpu": "1",
+    "kv": "int8",
+    "max-context": 65536,
+    "checkpoint-pool-mib": 1024,
+    "max-running": 4,
+    "ple-io": "ram",
+    "vision": "dynamic"
+  }],
+  "server": { "host": "127.0.0.1", "port": 8080 }
+}
