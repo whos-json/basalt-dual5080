@@ -50,8 +50,10 @@ What the knobs do here:
 
 - `gpu-mode: peer` both cards cooperate on every expert tier instead of each owning a slice of
   the model.
-- `ple-io: ram` expert pages that miss VRAM are served from system RAM, which is where the
-  64 GB of DDR5 earns its keep.
+- `ple-io: ram` locks the n-gram (PLE) table in RAM instead of reading it from the SSD.
+- The experts that do not fit the main card's VRAM stay in a resident RAM complement (on by
+  default once an expert profile is present), with a VRAM tier on the peer card; that is where
+  the 64 GB of DDR5 earns its keep.
 - `kv: int8` halves the KV cache against fp16, which is what makes 256K context fit six slots.
 - `max-context: 262144` the full 256K window.
 - `max-running: 6` six concurrent requests, the number the confirmation round was run at.
