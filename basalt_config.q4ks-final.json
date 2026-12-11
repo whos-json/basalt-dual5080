@@ -1,1 +1,0 @@
-{"version":2,"models":[{"model":"models/Qwen4-35B-A3B-UD-Q4_K_S.basalt","gpu":"1,0","gpu-mode":"peer","peer-reserve-mib":2048,"kv":"int8","max-context":65536,"checkpoint-pool-mib":1024,"max-running":4,"ple-io":"ram","vision":"dynamic"}],"server":{"host":"127.0.0.1","port":8080}}
