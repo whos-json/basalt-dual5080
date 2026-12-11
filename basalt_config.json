@@ -2,16 +2,23 @@
   "version": 2,
   "engine": { "ram-reserve-mib": 8192 },
   "models": [{
-    "model": "models/nvfp4/Qwen4-35B-A3B-NVFP4.basalt",
+    "model": "C:/Users/jus/Downloads/Qwen4-35B-A3B-Unbound-NVFP4.basalt",
     "gpu": "1,0",
     "gpu-mode": "peer",
-    "peer-reserve-mib": 2048,
+    "peer-reserve-mib": 600,
     "kv": "int8",
-    "max-context": 262144,
-    "checkpoint-pool-mib": 1024,
-    "max-running": 6,
+    "max-context": 196608,
+    "checkpoint-pool-mib": 4096,
+    "max-running": 4,
+    "grammar": false,
+    "presence-penalty": 0.5,
+    "repetition-penalty": 1.05,
+    "penalty-last-n": 256,
     "ple-io": "ram",
-    "vision": "dynamic"
+    "vision": "dynamic",
+    "mtp-window": 0,
+    "pool-workers": 4,
+    "expert-profile-save": "C:/Users/jus/Downloads/basalt/models/nvfp4/qwen4exp-unbound-learned.prof"
   }],
   "server": { "host": "127.0.0.1", "port": 8080 }
 }
