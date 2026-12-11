@@ -166,7 +166,7 @@ So T0 ships and T2 stays documented as the runner-up if a workload ever turns de
 
 The server is meant to run unattended:
 
-- `start.bat` / `start.ps1` launch it with the CUDA 13 runtime DLLs from the venv on PATH and
+- `start.bat` launches it with the CUDA 13 runtime DLLs from the venv on PATH and
   refuse to start a second server while one is live.
 - `restart.bat` / `restart.ps1` stop the live server and start a fresh one.
 - `basalt-watchdog.ps1` is a scheduled task (`BasaltWatchdog`) that notices a dead server and
