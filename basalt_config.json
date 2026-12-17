@@ -1,25 +1,22 @@
-
 {
   "version": 2,
-  "models": [{
-    "model": "C:/Users/jus/Downloads/Qwen4-35B-A3B-Unbound-NVFP4.basalt",
-    "gpu": "0,1",
-    "gpu-mode": "peer",
-    "peer-reserve-mib": 1500,
-    "kv": "int8",
-    "max-context": 196608,
-    "checkpoint-pool-mib": 4096,
-    "max-running": 4,
-    "presence-penalty": 0.3,
-    "repetition-penalty": 1.05,
-    "penalty-last-n": 128,
-    "ple-io": "ram",
-    "vision": "dynamic",
-    "drafter": "mtp",
-    "mtp-window": 0,
-    "prefill": 8192,
-    "expert-profile-save": "C:/Users/jus/Downloads/basalt/models/nvfp4/qwen4exp-unbound-learned.prof"
-  }],
+  "models": [
+    {
+      "alias": "qwen4-abliterated-nvfp4",
+      "model": "C:/Users/jus/Documents/Models/Qwen4-35B-A3B-abliterated-NVFP4.basalt",
+      "gpu": "0,1",
+      "gpu-mode": "peer",
+      "peer-reserve-mib": 2048,
+      "ram-reserve-mib": 3000,
+      "kv": "int8",
+      "max-context": 147456,
+      "checkpoint-pool-mib": 1024,
+      "max-running": 6,
+      "ple-io": "ram",
+      "vision": "dynamic",
+      "resident-budget-gib": 6
+    }
+  ],
   "server": {
     "host": "127.0.0.1",
     "port": 8080
