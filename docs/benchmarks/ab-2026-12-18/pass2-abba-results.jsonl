@@ -1,0 +1,4 @@
+{"label": "E-base-peer1024", "short_decode_tps": 69.23, "short_ttft": 0.21, "long_prompt_tokens": 46781, "long_prefill_tps": 10771.5, "long_decode_tps": 99.4, "par4_agg_tps": 106.4}
+{"label": "A-base", "short_decode_tps": 86.0, "short_ttft": 0.14, "long_prompt_tokens": 46785, "long_prefill_tps": 11751.39, "long_decode_tps": 89.8, "par4_agg_tps": 80.32}
+{"label": "A-base", "short_decode_tps": 101.27, "short_ttft": 0.12, "long_prompt_tokens": 46782, "long_prefill_tps": 11154.07, "long_decode_tps": 100.93, "par4_agg_tps": 68.71}
+{"label": "E-base-peer1024", "short_decode_tps": 87.27, "short_ttft": 0.14, "long_prompt_tokens": 46782, "long_prefill_tps": 11630.73, "long_decode_tps": 108.97, "par4_agg_tps": 65.92}

@@ -1,0 +1,5 @@
+{"label": "A-base", "short_decode_tps": 110.37, "short_ttft": 0.09, "long_prompt_tokens": 46782, "long_prefill_tps": 9843.13, "long_decode_tps": 70.33, "par4_agg_tps": 90.89}
+{"label": "B-mtp", "short_decode_tps": 57.05, "short_ttft": 0.24, "long_prompt_tokens": 46785, "long_prefill_tps": 9767.34, "long_decode_tps": 61.36, "par4_agg_tps": 59.24}
+{"label": "C-mtp-w0", "short_decode_tps": 75.97, "short_ttft": 0.21, "long_prompt_tokens": 46783, "long_prefill_tps": 9506.92, "long_decode_tps": 52.53, "par4_agg_tps": 92.08}
+{"label": "D-base-w0", "short_decode_tps": 63.43, "short_ttft": 0.11, "long_prompt_tokens": 46780, "long_prefill_tps": 8931.29, "long_decode_tps": 100.43, "par4_agg_tps": 64.55}
+{"label": "E-base-peer1024", "short_decode_tps": 73.97, "short_ttft": 0.18, "long_prompt_tokens": 46780, "long_prefill_tps": 12054.45, "long_decode_tps": 125.12, "par4_agg_tps": 76.28}
