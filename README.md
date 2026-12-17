@@ -1,19 +1,34 @@
-# Basalt on two RTX 5080s
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/basalt-lockup-dark.png"><img src="assets/basalt-lockup-light.png" alt="Basalt" width="420"></picture></p>
 
-A tuned fork of [Basalt](https://github.com/jesdga95/basalt), the local LLM inference engine, set up for one machine:
-**2x RTX 5080 (16 GB, 250 W cap), Ryzen 9 7950X, 64 GB DDR5**, serving **Qwen4-35B-A3B abliterated (NVFP4)** to
-coding agents (opencode, Claude Code harnesses and benchmark runners) over the OpenAI and Anthropic APIs.
+<h1 align="center">Basalt on two RTX 5080s</h1>
 
-This page records what was changed from stock Basalt, why, and the measurements behind each choice.
-The upstream README is kept at [docs/upstream-readme.md](docs/upstream-readme.md); upstream docs under `docs/` are unchanged.
+<p align="center">
+A tuned fork of <a href="https://github.com/jesdga95/basalt">Basalt</a>, the local LLM inference engine,<br>
+set up for one machine and one job: a private, always-on coding model for several agents at once.
+</p>
 
-![The console's Slots tab, each slot naming its caller and task](docs/img/slots-console.png)
+<p align="center"><img src="docs/img/slots-console.png" alt="The console's Slots tab: each slot names its caller and task" width="820"></p>
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Model** | Qwen4-35B-A3B abliterated, NVFP4 (35B mixture of experts, about 3B active per token) |
+| **Hardware** | 2x RTX 5080 16 GB at a 250 W cap, Ryzen 9 7950X, 64 GB DDR5 |
+| **Serves** | 6 concurrent requests, 147,456 tokens of context each, OpenAI and Anthropic APIs on `127.0.0.1:8080` |
+| **Speed** | about 90-110 tok/s decode on a code prompt, about 10-12k tok/s prefill on a 47K-token prompt |
+| **Fork additions** | slot cards show who is calling and why, RAM-safe config, self-healing start/restart/watchdog scripts |
+| **Start it** | double-click `start.bat` |
+
+This page records what changed from stock Basalt, why, and the measurements behind each choice. The upstream README is
+kept at [docs/upstream-readme.md](docs/upstream-readme.md); the upstream docs under `docs/` are unchanged.
 
 ## Contents
 
 - [The machine](#the-machine)
 - [Live configuration](#live-configuration)
 - [How it was tuned](#how-it-was-tuned)
+- [RAM budget](#ram-budget)
 - [Dashboard changes](#dashboard-changes)
 - [Running it unattended](#running-it-unattended)
 - [Syncing with upstream](#syncing-with-upstream)
@@ -47,14 +62,14 @@ that job without starving the rest of the machine.
     "gpu": "0,1",
     "gpu-mode": "peer",
     "peer-reserve-mib": 2048,
-    "ram-reserve-mib": 4144,
+    "ram-reserve-mib": 3000,
     "kv": "int8",
     "max-context": 147456,
     "checkpoint-pool-mib": 1024,
     "max-running": 6,
     "ple-io": "ram",
     "vision": "dynamic",
-    "resident-budget-gib": 10
+    "resident-budget-gib": 6
   }],
   "server": { "host": "127.0.0.1", "port": 8080 }
 }
@@ -67,8 +82,8 @@ that job without starving the rest of the machine.
 | `max-running` | 6 | Six agents at once. More slots reserve more memory at start, so context and slots are tuned together. |
 | `kv` | `int8` | Halves the KV cache against fp16; this is what makes six slots of long context fit. |
 | `peer-reserve-mib` | 2048 | VRAM the peer card keeps free. Halving it to 1024 gave no reliable win ([results](#peer-reserve-mib-2048-vs-1024)), so the safer margin stays. |
-| `ram-reserve-mib` | 4144 | System RAM left for the OS and everything else. The server refuses requests below this, which protects the desktop and the other tools on the box. |
-| `resident-budget-gib` | 10 | Caps experts held in page-locked RAM so builds and benchmark runners still have room. |
+| `ram-reserve-mib` | 3000 | The RAM guard: below this much free RAM the server refuses a request instead of letting Windows page. Was 4144; see [RAM budget](#ram-budget). |
+| `resident-budget-gib` | 6 | Caps experts held in page-locked RAM. Was 10; lowering it freed about 4 GB. |
 | `ple-io` | `ram` | Locks the n-gram table in RAM instead of 4 KiB SSD reads; faster rows for the price of RAM. |
 | `checkpoint-pool-mib` | 1024 | Per-slot checkpoint pool. Was 4096; the RAM went to experts instead. |
 | `vision` | `dynamic` | Vision weights load only when an image arrives. |
@@ -144,10 +159,31 @@ summaries differ), so absolute numbers move with the prompt.
 The server shares the box with builds and benchmark runners. During a parallel build, free RAM fell to 3 GB and Basalt's
 RAM guard refused requests, which invalidated other benchmark trials. Two outcomes:
 
-- `ram-reserve-mib: 4144` and `resident-budget-gib: 10` stay conservative on purpose.
+- RAM is budgeted explicitly, see [RAM budget](#ram-budget).
 - Anything that stops or restarts the server takes `C:\ed-uat\model.lock` first (a directory plus a `pid` file), and builds
   run one at a time with `--parallel 4`. Restart windows and the config they ran with are appended to
   `research/local-only/basalt-restarts.log`.
+
+## RAM budget
+
+The 64 GB is the scarcest resource on this machine. At one point Basalt answered `RAM low: 2494 MiB free < 4144 MiB
+guard: request stopped; other programs took 13968 MiB since the engine was ready`. The accounting at that moment:
+
+| Holder | RAM |
+| --- | --- |
+| Basalt engine (experts 10 GB, model pages, n-gram table, slot buffers) | ~31 GB |
+| WSL (`vmmemWSL`) | 4.8 GB |
+| Chrome | 3.3 GB |
+| Claude, ChatGPT and Hermes apps | ~3.9 GB |
+| Python, Node, Defender, services | ~4 GB |
+| Free | ~2 GB |
+
+What was done about it:
+
+- `resident-budget-gib` 10 -> 6: experts held in RAM dropped from 10.0 to 6.6 GiB, and free RAM after the restart was about 13 GB.
+- `ram-reserve-mib` 4144 -> 3000: the guard still refuses before Windows starts paging, with 1 GB less slack.
+- The rest is yours to manage: `wsl --shutdown` (or `memory=` in `.wslconfig`) frees 4.8 GB, a Chrome restart about 3 GB.
+- Next steps if it recurs: `ple-io: "direct"` (frees the n-gram table's RAM, costs SSD reads) or `max-running: 4`.
 
 ## Dashboard changes
 
@@ -197,7 +233,7 @@ resolved in favor of upstream. Windows build notes from that merge:
 
 **Configuration**
 - Dual-GPU peer layout, int8 KV, RAM-resident experts and n-gram table, vision loaded on demand
-- Model: Qwen4-35B-A3B abliterated NVFP4; context 147,456; 6 slots; reserves 2048 MiB (peer VRAM) and 4144 MiB (RAM)
+- Model: Qwen4-35B-A3B abliterated NVFP4; context 147,456; 6 slots; peer VRAM reserve 2048 MiB, RAM guard 3000 MiB, 6 GiB of experts in RAM
 - Tuning history: 262,144 ctx -> 196,608 ctx / 4 slots -> 147,456 ctx / 6 slots; drafter `dflash2` -> `mtp` (Unbound, Dec 11) -> pack default (abliterated, Dec 18)
 
 **Code**
