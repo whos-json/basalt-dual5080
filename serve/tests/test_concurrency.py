@@ -214,6 +214,21 @@ class SlotRows(Slots):
             t.join(10)
         self.assertTrue(all(r["state"] == "idle" for r in self.get("/slots")))
 
+    def test_a_slot_names_where_its_request_comes_from(self):
+        """The slot's row carries the caller (app, session) and the task it asks, and an idle slot keeps them."""
+        self.start({"go": "word " * 80}, delay=0.02)
+        ts, _ = self.run_all([lambda: self.post("/v1/chat/completions",
+                      {"model": "basalt", "max_tokens": 200, "user": "eval-runner",
+                       "messages": [{"role": "user", "content": "fix the parser now"}]},
+                      headers={"User-Agent": "claude-cli/1.2.3", "x-opencode-session-id": "sess-42"})])
+        row = self.busy_rows(1, "one slot busy")[0]
+        self.assertEqual(row["client"], {"app": "opencode", "session": "sess-42", "task": "fix the parser now"})
+        for t in ts:
+            t.join(10)
+        kept = next(r for r in self.get("/slots") if r["client"])
+        self.assertEqual(kept["client"]["app"], "opencode")             # the idle slot keeps its last request's caller
+        self.assertEqual(kept["client"]["task"], "fix the parser now")
+
     def test_generating_while_a_later_request_waits(self):
         self.start({"go": "word " * 80}, n=2, delay=0.03)
         ts, _ = self.run_all([lambda: self.chat("go a"), lambda: self.chat("go b"), lambda: self.chat("go c")])
@@ -263,7 +278,7 @@ class SlotRows(Slots):
         q = live["queue"]
         self.assertEqual([(w["api"], w["model"]) for w in q], [("openai", "basalt"), ("anthropic", "basalt")])
         for w in q:
-            self.assertEqual(set(w), {"api", "model", "prompt_tokens", "waited_s"})
+            self.assertEqual(set(w), {"api", "model", "prompt_tokens", "waited_s", "client"})
             self.assertGreater(w["prompt_tokens"], 0)
             self.assertGreaterEqual(w["waited_s"], 0.0)
         self.assertGreaterEqual(q[0]["waited_s"], q[1]["waited_s"])

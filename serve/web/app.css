@@ -385,6 +385,7 @@ tr.live td { color: var(--accent); }
 .scard header b { font: 500 var(--fs-ui)/1.2 var(--font-sans); color: var(--fg); }
 .scard header .hot { color: var(--accent); }
 .scard header .sep { color: var(--fg-3); }
+.scard .sfrom { flex: none; padding: 6px 0 0; font: 400 var(--fs-meta)/1.35 var(--font-mono); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the sections share four rows (heading, figure, graphic, detail rows), so each row lines up across them and a missing graphic
    leaves no hole: the rows close up under the figures */
 .scard .secs { flex: none; display: grid; grid-template-columns: var(--secs); grid-template-rows: repeat(4, auto); gap: 0 28px; padding-top: 10px; }

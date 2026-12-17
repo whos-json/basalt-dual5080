@@ -21,7 +21,8 @@ class ServiceFinish:
                       window_tokens=None,
                       max_tokens=max_new, slot=None, reused=None, thread=threading.get_ident(),
                       api="anthropic" if path == "/v1/messages" else "openai",
-                      model=getattr(self.request_ctx, "model", None) or self.model)
+                      model=getattr(self.request_ctx, "model", None) or self.model,
+                      client=getattr(self.request_ctx, "client", None))
             if par:
                 self.live_reqs[id(st)] = (st, rate)
                 self.status.update(st)
@@ -107,7 +108,8 @@ class ServiceFinish:
         account._save_totals()
         if st.get("slot") is not None:
             self.slot_last[st["slot"]] = {"ctx": seen + n, "offered": last.get("drafts_offered"),
-                                          "accepted": last.get("drafts_accepted"), "at": time.time()}
+                                          "accepted": last.get("drafts_accepted"), "at": time.time(),
+                                          "client": st.get("client")}
         ft = st.get("first_token")
         ttft = ft - st["started"] if ft and st.get("started") else None
         now_done = time.time()

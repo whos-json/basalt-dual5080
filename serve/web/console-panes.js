@@ -123,9 +123,17 @@ function slotCard(s, series, reqs, max, size, want) {
   // "Slot 1 · OpenAI · chat", the API name in orange while the slot runs, then the request's endpoint; the state word is the tooltip
   const head = `<header title="${esc(BTI18N.t('slots.slotTitle', { n: s.id + 1, state: slotWord(s) }))}"><b>${esc(BTI18N.t('slots.slotNamed', { n: s.id + 1 }))}</b><span class="sep">·</span><span class="${run ? "hot" : ""}">${esc(API[s.api] || s.api || slotWord(s))}</span>`
     + `${X.where ? `<span class="sep">·</span><span>${esc(ep(X.where))}</span>` : ""}</header>`;
+  // where the request comes from and what it asks, when the server named them; the tooltip keeps the full line
+  const seg = [];
+  if (s.client) {
+    if (s.client.app) seg.push(`${BTI18N.t('slots.from')} ${s.client.app}`);
+    if (s.client.session) seg.push(`${BTI18N.t('slots.session')} ${s.client.session}`);
+    if (s.client.task) seg.push(`\u201C${s.client.task}\u201D`);   // typographic quotes: the line also goes into a title attribute
+  }
+  const from = seg.length ? `<div class="sfrom" title="${esc(seg.join(" · "))}">${esc(seg.join(" · "))}</div>` : "";
   // a section another slot shows and this one lacks keeps its column, empty, so the cards line up
   const body = X.request + X.context + (want.draft ? X.drafting || gap : "") + (want.hit ? X.experts || gap : "") + (size === "full" ? X.history : "");
-  return `<article class="scard ${size}${run ? "" : " idle"}">${head}<div class="secs" style="--secs:${want.cols}">${body}</div>${size === "quarter" ? "" : slotStrip(s, series, max)}</article>`;
+  return `<article class="scard ${size}${run ? "" : " idle"}">${head}${from}<div class="secs" style="--secs:${want.cols}">${body}</div>${size === "quarter" ? "" : slotStrip(s, series, max)}</article>`;
 }
 // no slot is up (no model, a load, sleep): the cards' layout, quiet
 function slotsDown(total) {

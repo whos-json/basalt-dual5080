@@ -109,7 +109,7 @@ class ServiceStatus:
                     taken.add(st["slot"])
             by_slot = {st["slot"]: (dict(st), rates.get(id(st), [])) for st in running}
             queue = [{"api": st.get("api"), "model": st.get("model"), "prompt_tokens": st.get("prompt_tokens"),
-                      "waited_s": round(now - (st.get("started") or now), 1)}
+                      "waited_s": round(now - (st.get("started") or now), 1), "client": st.get("client")}
                      for st in waiting + sorted(self.waiting.values(), key=lambda w: w["started"])]
             last = {k: dict(v) for k, v in self.slot_last.items()}
         reading = [i for i, (st, _) in by_slot.items() if st.get("first_token") is None]
@@ -135,7 +135,7 @@ class ServiceStatus:
                    "prefill_done": 0, "reused": None, "ttft_s": None, "draft_len": None,
                    "ctx_used": held.get("ctx", 0), "drafts_offered": held.get("offered"),
                    "drafts_accepted": held.get("accepted"),       # draft counts are the slot's last finished request's
-                   "started": None, "path": None, "prompt_ms": None,
+                   "started": None, "path": None, "prompt_ms": None, "client": held.get("client"),
                    # the engine's own figures of the slot's current or last request (STATS)
                    **cons}
             if view:
@@ -155,6 +155,7 @@ class ServiceStatus:
                            else None,
                            draft_len=round(win_tokens / windows, 2) if windows else None,
                            started=st.get("started"), path=st.get("path"), prompt_ms=st.get("prompt_ms"),
+                           client=st.get("client"),
                            # a running request's own drafts (the engine's XSLOT counts), none before its first window
                            drafts_offered=row.get("drafts_offered") if console is None or "drafts_offered" in cons else None,
                            drafts_accepted=row.get("drafts_accepted") if console is None or "drafts_accepted" in cons else None)
